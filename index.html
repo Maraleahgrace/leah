@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leah Beauty Zone — Anniversary Celebration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --violet-deep:   #3b0f5c;
+    --violet:        #6a1fb0;
+    --purple:        #9438d6;
+    --pink-hot:      #ff3ea5;
+    --pink-soft:     #ffb3d9;
+    --gold:          #ffd23f;
+    --cream:         #fff8f0;
+    --ink:           #2c1140;
+    --glass: rgba(255,255,255,0.10);
+    --glass-strong: rgba(255,255,255,0.18);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    font-family:'Quicksand', sans-serif;
+    color: var(--cream);
+    min-height:100vh;
+    overflow-x:hidden;
+    background: var(--violet-deep);
+    position:relative;
+  }
+
+  /* ===================== ANIMATED / CHANGEABLE BACKGROUND ===================== */
+  #bg-layer{
+    position:fixed;
+    inset:0;
+    z-index:-3;
+    overflow:hidden;
+    background: linear-gradient(135deg, var(--violet-deep) 0%, var(--violet) 40%, var(--purple) 70%, var(--pink-hot) 100%);
+    transition: background 0.6s ease;
+  }
+  #bg-layer.has-custom-image{
+    background-size:cover;
+    background-position:center;
+  }
+  #bg-overlay{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    pointer-events:none;
+    background: radial-gradient(circle at 20% 20%, rgba(148,56,214,0.35), transparent 55%),
+                radial-gradient(circle at 80% 30%, rgba(255,62,165,0.30), transparent 55%),
+                radial-gradient(circle at 50% 85%, rgba(255,210,63,0.22), transparent 60%);
+    opacity:1;
+    transition:opacity 0.6s ease;
+  }
+  #bg-layer.has-custom-image + #bg-overlay{
+    opacity:0.85;
+    background: linear-gradient(180deg, rgba(59,15,92,0.55), rgba(59,15,92,0.75));
+  }
+
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(60px);
+    opacity:0.55;
+    mix-blend-mode:screen;
+    will-change:transform;
+  }
+  .blob.b1{ width:38vw; height:38vw; background:var(--pink-hot); top:-8%; left:-6%; animation: float1 22s ease-in-out infinite; }
+  .blob.b2{ width:30vw; height:30vw; background:var(--gold); bottom:-10%; right:-4%; animation: float2 26s ease-in-out infinite; }
+  .blob.b3{ width:26vw; height:26vw; background:var(--purple); top:30%; right:20%; animation: float3 30s ease-in-out infinite; }
+  .blob.b4{ width:22vw; height:22vw; background:var(--pink-soft); bottom:15%; left:10%; animation: float1 18s ease-in-out infinite reverse; }
+  #bg-layer.has-custom-image .blob{ opacity:0.18; }
+
+  @keyframes float1{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    33%{ transform: translate(6vw, 8vh) scale(1.15); }
+    66%{ transform: translate(-4vw, 4vh) scale(0.9); }
+  }
+  @keyframes float2{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(-8vw,-6vh) scale(1.2); }
+  }
+  @keyframes float3{
+    0%,100%{ transform: translate(0,0) rotate(0deg) scale(1); }
+    50%{ transform: translate(5vw,-8vh) rotate(40deg) scale(1.1); }
+  }
+
+  /* sparkle particles */
+  #sparkle-layer{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+  .sparkle{
+    position:absolute;
+    bottom:-5%;
+    width:6px; height:6px;
+    background:var(--gold);
+    border-radius:50%;
+    box-shadow:0 0 8px 2px rgba(255,210,63,0.8);
+    animation-name: rise;
+    animation-timing-function: linear;
+    animation-iteration-count:infinite;
+  }
+  @keyframes rise{
+    0%{ transform: translateY(0) translateX(0) scale(0.6); opacity:0; }
+    10%{ opacity:1; }
+    100%{ transform: translateY(-110vh) translateX(var(--drift,20px)) scale(1); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .blob, .sparkle{ animation: none !important; }
+  }
+
+  /* ===================== BACKGROUND CONTROLS ===================== */
+  #bg-controls{
+    position:fixed;
+    right:20px;
+    bottom:24px;
+    z-index:50;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:10px;
+  }
+  .bg-btn{
+    display:flex; align-items:center; gap:8px;
+    background: linear-gradient(120deg, var(--gold), var(--pink-hot));
+    color: var(--ink);
+    border:none;
+    padding:12px 18px;
+    border-radius:999px;
+    font-family:'Quicksand',sans-serif;
+    font-weight:700;
+    font-size:0.9rem;
+    cursor:pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .bg-btn:hover{ transform: translateY(-3px) scale(1.03); box-shadow:0 12px 28px rgba(0,0,0,0.45); }
+  .bg-btn.reset{
+    background: rgba(255,255,255,0.15);
+    color: var(--cream);
+    backdrop-filter: blur(6px);
+    border:1px solid rgba(255,255,255,0.35);
+    display:none;
+  }
+  .bg-btn.reset.show{ display:flex; }
+  #bg-file-input{ display:none; }
+
+  /* ===================== NAV ===================== */
+  header{
+    position:sticky; top:0; z-index:40;
+    backdrop-filter: blur(14px);
+    background: rgba(59,15,92,0.55);
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  nav{
+    max-width:1200px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+  }
+  .logo{
+    font-family:'Playfair Display', serif;
+    font-weight:900;
+    font-size:1.4rem;
+    letter-spacing:0.5px;
+    background: linear-gradient(90deg, var(--gold), var(--pink-soft));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .logo span{ font-style:italic; font-weight:600; }
+  .nav-links{ display:flex; gap:28px; list-style:none; }
+  .nav-links a{
+    color: var(--cream);
+    text-decoration:none;
+    font-weight:600;
+    font-size:0.95rem;
+    opacity:0.85;
+    position:relative;
+    transition:opacity 0.2s ease;
+  }
+  .nav-links a::after{
+    content:'';
+    position:absolute; left:0; bottom:-6px;
+    width:0%; height:2px;
+    background: linear-gradient(90deg, var(--gold), var(--pink-hot));
+    transition: width 0.25s ease;
+  }
+  .nav-links a:hover{ opacity:1; }
+  .nav-links a:hover::after{ width:100%; }
+  #nav-toggle{ display:none; background:none; border:none; color:var(--cream); font-size:1.6rem; cursor:pointer; }
+
+  @media (max-width:840px){
+    .nav-links{
+      position:absolute; top:100%; left:0; right:0;
+      flex-direction:column; gap:0;
+      background: rgba(59,15,92,0.97);
+      max-height:0; overflow:hidden;
+      transition:max-height 0.35s ease;
+    }
+    .nav-links.open{ max-height:420px; }
+    .nav-links a{ display:block; padding:16px 24px; border-top:1px solid rgba(255,255,255,0.08); }
+    #nav-toggle{ display:block; }
+  }
+
+  /* ===================== SHARED SECTION STYLES ===================== */
+  section{ max-width:1200px; margin:0 auto; padding:100px 24px; position:relative; }
+  .eyebrow{
+    display:inline-block;
+    font-family:'Quicksand',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:3px;
+    font-size:0.75rem;
+    font-weight:700;
+    color: var(--gold);
+    margin-bottom:14px;
+  }
+  h1,h2,h3{ font-family:'Playfair Display', serif; }
+  h2.section-title{
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight:700;
+    margin-bottom:16px;
+    line-height:1.15;
+  }
+  .lede{ font-size:1.05rem; opacity:0.88; max-width:640px; line-height:1.7; margin-bottom:40px; }
+
+  .glass-card{
+    background: var(--glass);
+    border:1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    border-radius:20px;
+    padding:32px;
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .glass-card:hover{ transform: translateY(-6px); background: var(--glass-strong); box-shadow:0 16px 40px rgba(0,0,0,0.3); }
+
+  /* ===================== HERO ===================== */
+  #home{
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding-top:60px;
+  }
+  .anniv-badge{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:10px 22px;
+    border-radius:999px;
+    background: rgba(255,255,255,0.14);
+    border:1px solid rgba(255,255,255,0.3);
+    font-weight:700;
+    letter-spacing:1px;
+    font-size:0.8rem;
+    margin-bottom:28px;
+    text-transform:uppercase;
+  }
+  .anniv-badge .dot{ width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 10px 3px var(--gold); }
+
+  #home h1{
+    font-size: clamp(2.6rem, 7vw, 5.2rem);
+    font-weight:900;
+    line-height:1.05;
+    max-width:900px;
+    margin-bottom:24px;
+  }
+  #home h1 em{
+    font-style:italic;
+    background: linear-gradient(90deg, var(--gold), var(--pink-hot), var(--pink-soft));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  #home .theme-line{
+    font-size:1.15rem;
+    font-style:italic;
+    max-width:560px;
+    opacity:0.9;
+    margin-bottom:40px;
+    font-family:'Playfair Display', serif;
+  }
+  .cta-row{ display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
+  .btn-primary, .btn-outline{
+    padding:16px 36px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:1rem;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-block;
+    border:none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-primary{
+    background: linear-gradient(120deg, var(--pink-hot), var(--gold));
+    color: var(--ink);
+    box-shadow:0 10px 30px rgba(255,62,165,0.35);
+  }
+  .btn-primary:hover{ transform: translateY(-4px); box-shadow:0 14px 34px rgba(255,62,165,0.5); }
+  .btn-outline{
+    background:transparent;
+    color:var(--cream);
+    border:2px solid rgba(255,255,255,0.5);
+  }
+  .btn-outline:hover{ background:rgba(255,255,255,0.12); transform: translateY(-4px); }
+
+  /* ===================== ABOUT ===================== */
+  #about .about-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap:50px; align-items:center;
+  }
+  .about-visual{
+    aspect-ratio: 4/5;
+    border-radius:28px;
+    background: linear-gradient(160deg, var(--pink-hot), var(--purple) 55%, var(--gold));
+    position:relative;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .about-visual::before{
+    content:'✦';
+    font-size:8rem;
+    color:rgba(255,255,255,0.35);
+    font-family:'Playfair Display', serif;
+  }
+  .about-visual.has-photo{ background-size:cover; background-position:center; }
+  .about-visual.has-photo::before{ display:none; }
+  .about-visual .ribbon{
+    position:absolute; bottom:0; left:0; right:0;
+    padding:20px 26px;
+    background:rgba(59,15,92,0.55);
+    backdrop-filter:blur(6px);
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-size:1.1rem;
+    z-index:1;
+  }
+  .about-visual input[type="file"]{ display:none; }
+  .about-visual .visual-upload-btn{
+    position:absolute; top:18px; right:18px; z-index:2;
+    display:flex; align-items:center; gap:8px;
+    padding:10px 16px;
+    border-radius:999px;
+    background: rgba(255,255,255,0.88);
+    color: var(--violet-deep);
+    font-family:'Quicksand',sans-serif;
+    font-weight:700;
+    font-size:0.8rem;
+    border:none;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .about-visual .visual-upload-btn:hover{ background:var(--gold); transform:translateY(-2px); }
+  @media (max-width:840px){ #about .about-grid{ grid-template-columns:1fr; } }
+
+  /* ===================== DECORATIONS ===================== */
+  .deco-icon{
+    position:absolute;
+    pointer-events:none;
+    z-index:1;
+    opacity:0.8;
+    filter:drop-shadow(0 0 10px rgba(255,210,63,0.5));
+    animation: deco-bob 6s ease-in-out infinite;
+  }
+  @keyframes deco-bob{
+    0%,100%{ transform: translateY(0) rotate(0deg); }
+    50%{ transform: translateY(-10px) rotate(6deg); }
+  }
+  #home .deco-icon.deco-1{ top:8%; left:6%; font-size:2.4rem; animation-delay:0s; }
+  #home .deco-icon.deco-2{ top:14%; right:8%; font-size:2rem; animation-delay:1.2s; }
+  #home .deco-icon.deco-3{ bottom:10%; left:12%; font-size:1.8rem; animation-delay:2s; }
+  #home .deco-icon.deco-4{ bottom:16%; right:10%; font-size:2.2rem; animation-delay:0.6s; }
+
+  .section-title-wrap{ display:flex; align-items:center; gap:14px; }
+  .section-title-wrap .deco-inline{ font-size:1.6rem; filter:drop-shadow(0 0 8px rgba(255,210,63,0.6)); }
+
+  .ribbon-divider{
+    display:flex; align-items:center; justify-content:center; gap:16px;
+    margin: 0 auto 50px auto;
+    max-width:1200px;
+    padding:0 24px;
+    opacity:0.85;
+  }
+  .ribbon-divider span{ font-size:1.3rem; }
+  .ribbon-divider .line{
+    flex:1; height:1px;
+    background: linear-gradient(90deg, transparent, rgba(255,210,63,0.6), transparent);
+  }
+
+  .promo-band{ position:relative; }
+  .promo-band .deco-icon{ opacity:0.7; }
+  .promo-band .deco-corner-tl{ top:-18px; left:-14px; font-size:2rem; }
+  .promo-band .deco-corner-br{ bottom:-18px; right:-14px; font-size:2rem; }
+
+  .about-visual .deco-corner{
+    position:absolute; z-index:1; font-size:1.6rem; opacity:0.75;
+    filter:drop-shadow(0 0 8px rgba(255,255,255,0.5));
+  }
+  .about-visual .deco-corner.tl{ top:16px; left:16px; }
+
+  /* ===================== ANNIVERSARY ===================== */
+  #anniversary{ }
+  .highlight-grid, .services-grid, .gallery-grid, .testi-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap:22px;
+    margin-top:10px;
+  }
+  .highlight-grid .glass-card{ text-align:center; }
+  .icon-badge{
+    width:52px; height:52px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 16px auto;
+    font-size:1.4rem;
+    background: linear-gradient(135deg, var(--gold), var(--pink-hot));
+    color:var(--ink);
+  }
+  .promo-band{
+    margin-top:60px;
+    border-radius:26px;
+    padding:44px;
+    background: linear-gradient(120deg, rgba(255,210,63,0.18), rgba(255,62,165,0.18));
+    border:1px solid rgba(255,255,255,0.25);
+    display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:24px;
+  }
+  .promo-item{ text-align:center; }
+  .promo-item .num{
+    font-family:'Playfair Display', serif; font-weight:900;
+    font-size:2.4rem;
+    background: linear-gradient(90deg, var(--gold), var(--pink-soft));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    display:block; margin-bottom:6px;
+  }
+
+  /* ===================== SERVICES ===================== */
+  .service-card{ display:flex; flex-direction:column; gap:10px; }
+  .service-card h3{ font-size:1.2rem; }
+  .service-card .tag{
+    font-size:0.7rem; letter-spacing:2px; text-transform:uppercase;
+    color:var(--gold); font-weight:700;
+  }
+
+  /* ===================== GALLERY ===================== */
+  .gallery-tile{
+    aspect-ratio:1/1;
+    border-radius:18px;
+    display:flex; align-items:flex-end;
+    padding:18px;
+    font-weight:700;
+    position:relative;
+    overflow:hidden;
+    background: linear-gradient(150deg, var(--violet), var(--pink-hot));
+    background-size:cover;
+    background-position:center;
+  }
+  .gallery-tile:nth-child(2n){ background: linear-gradient(150deg, var(--pink-hot), var(--gold)); background-size:cover; background-position:center; }
+  .gallery-tile:nth-child(3n){ background: linear-gradient(150deg, var(--purple), var(--pink-soft)); background-size:cover; background-position:center; }
+  .gallery-tile::after{
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(0deg, rgba(0,0,0,0.35), transparent 60%);
+    pointer-events:none;
+  }
+  .gallery-tile span{ position:relative; z-index:1; }
+  .gallery-tile .corner-sparkle{
+    position:absolute; top:14px; left:14px; font-size:1.1rem;
+    opacity:0.85; z-index:1; pointer-events:none;
+    filter:drop-shadow(0 0 6px rgba(255,210,63,0.7));
+  }
+
+  /* -- per-tile photo upload -- */
+  .gallery-tile input[type="file"]{ display:none; }
+  .gallery-tile .tile-upload-btn{
+    position:absolute; top:12px; right:12px;
+    z-index:2;
+    width:36px; height:36px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(255,255,255,0.85);
+    color: var(--violet-deep);
+    font-size:1rem;
+    cursor:pointer;
+    border:none;
+    box-shadow:0 4px 14px rgba(0,0,0,0.35);
+    opacity:0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  }
+  .gallery-tile:hover .tile-upload-btn,
+  .gallery-tile .tile-upload-btn:focus{
+    opacity:1;
+    transform: translateY(0);
+  }
+  .gallery-tile .tile-upload-btn:hover{ background:var(--gold); }
+  @media (hover:none){
+    .gallery-tile .tile-upload-btn{ opacity:1; transform:none; }
+  }
+  .gallery-tile.has-photo::after{
+    background: linear-gradient(0deg, rgba(0,0,0,0.55), transparent 55%);
+  }
+
+  /* ===================== TESTIMONIALS ===================== */
+  .testi-grid .glass-card{ position:relative; }
+  .quote-mark{
+    font-family:'Playfair Display', serif;
+    font-size:3rem;
+    color:var(--gold);
+    line-height:0.5;
+    display:block;
+    margin-bottom:12px;
+  }
+  .testi-name{ margin-top:16px; font-weight:700; color:var(--gold); }
+
+  /* ===================== CONTACT ===================== */
+  #contact .contact-grid{
+    display:grid; grid-template-columns: 1fr 1.2fr; gap:44px;
+  }
+  @media (max-width:840px){ #contact .contact-grid{ grid-template-columns:1fr; } }
+  .info-row{ display:flex; gap:14px; margin-bottom:20px; align-items:flex-start; }
+  .info-row .icon{
+    width:40px; height:40px; border-radius:12px;
+    background:rgba(255,255,255,0.14);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .info-row div p{ opacity:0.85; font-size:0.95rem; }
+  form{ display:flex; flex-direction:column; gap:16px; }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:560px){ .form-row{ grid-template-columns:1fr; } }
+  label{ font-size:0.8rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; opacity:0.8; margin-bottom:6px; display:block; }
+  input, select{
+    width:100%;
+    padding:14px 16px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.08);
+    color:var(--cream);
+    font-family:'Quicksand',sans-serif;
+    font-size:0.95rem;
+  }
+  input::placeholder{ color: rgba(255,248,240,0.5); }
+  input:focus, select:focus{ outline:2px solid var(--gold); outline-offset:2px; }
+  select option{ color:#111; }
+  .submit-btn{
+    margin-top:8px;
+    align-self:flex-start;
+  }
+  #form-msg{ margin-top:14px; font-weight:700; color:var(--gold); display:none; }
+
+  footer{
+    text-align:center;
+    padding:36px 24px 44px;
+    opacity:0.75;
+    font-size:0.85rem;
+    border-top:1px solid rgba(255,255,255,0.12);
+  }
+
+  ::selection{ background:var(--pink-hot); color:var(--ink); }
+</style>
+</head>
+<body>
+
+  <!-- animated / changeable background -->
+  <div id="bg-layer"></div>
+  <div id="bg-overlay"></div>
+  <div id="sparkle-layer"></div>
+
+  <div id="bg-controls">
+    <button class="bg-btn reset" id="resetBgBtn">↺ Reset background</button>
+    <button class="bg-btn" id="changeBgBtn">🖼 Change background</button>
+    <input type="file" id="bg-file-input" accept="img/5.jpg">
+  </div>
+
+  <header>
+    <nav>
+      <div class="logo">Leigh <span>Beauty Zone</span></div>
+      <button id="nav-toggle" aria-label="Toggle menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#anniversary">Anniversary</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <section id="home">
+    <span class="deco-icon deco-1">🎈</span>
+    <span class="deco-icon deco-2">✨</span>
+    <span class="deco-icon deco-3">🎉</span>
+    <span class="deco-icon deco-4">💫</span>
+    <div class="anniv-badge"><span class="dot"></span> Anniversary Celebration</div>
+    <h1>Celebrating <em>Beauty</em>, Confidence<br>&amp; Success — Together</h1>
+    <p class="theme-line">Welcome to Leigh Beauty Zone's Anniversary Celebration! Join us as we celebrate another year of making our customers feel beautiful and confident.</p>
+    <div class="cta-row">
+      <a href="#anniversary" class="btn-primary">Celebrate With Us</a>
+      <a href="#contact" class="btn-outline">Book an Appointment</a>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-grid">
+      <div>
+        <span class="eyebrow">About Us</span>
+        <h2 class="section-title">Leigh Beauty Zone</h2>
+        <p class="lede">Leigh Beauty Zone is dedicated to providing quality beauty services in a friendly and relaxing environment. We are thankful for the trust and support of our valued customers throughout the years — our goal is simple: help every client look and feel their absolute best.</p>
+        <div class="highlight-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="glass-card">
+            <div class="icon-badge">💜</div>
+            <h3>Friendly Care</h3>
+          </div>
+          <div class="glass-card">
+            <div class="icon-badge">✨</div>
+            <h3>Quality Service</h3>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual" id="aboutVisual">
+        <span class="deco-corner tl">✨</span>
+        <button type="button" class="visual-upload-btn" id="visualUploadBtn">🖼 Change photo</button>
+        <input type="file" id="visual-file-input" accept="image/*">
+        <div class="ribbon">"Where every visit feels like a celebration."</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANNIVERSARY -->
+  <section id="anniversary">
+    <span class="eyebrow">Anniversary</span>
+    <div class="section-title-wrap">
+      <h2 class="section-title">Happy Anniversary!</h2>
+      <span class="deco-inline">🎉</span>
+    </div>
+    <p class="lede">We are proud to celebrate another year of beauty, friendship, and success — and we want you right there with us.</p>
+
+    <h3 style="margin-bottom:16px; font-size:1.2rem; opacity:0.9;">Event Highlights</h3>
+    <div class="highlight-grid">
+      <div class="glass-card"><div class="icon-badge">🎊</div><h3>Welcome Program</h3></div>
+      <div class="glass-card"><div class="icon-badge">💌</div><h3>Anniversary Message</h3></div>
+      <div class="glass-card"><div class="icon-badge">💐</div><h3>Customer Appreciation</h3></div>
+      <div class="glass-card"><div class="icon-badge">🎲</div><h3>Games &amp; Raffle</h3></div>
+      <div class="glass-card"><div class="icon-badge">💄</div><h3>Free Beauty Consultation</h3></div>
+      <div class="glass-card"><div class="icon-badge">📸</div><h3>Photo Booth</h3></div>
+      <div class="glass-card"><div class="icon-badge">🎉</div><h3>Closing Celebration</h3></div>
+    </div>
+
+    <div class="promo-band">
+      <span class="deco-icon deco-corner-tl">🎀</span>
+      <span class="deco-icon deco-corner-br">🎀</span>
+      <div class="promo-item"><span class="num">20%</span>Off selected services</div>
+      <div class="promo-item"><span class="num">1st 20</span>Get free hair treatment</div>
+      <div class="promo-item"><span class="num">100%</span>Clients get a free beauty gift</div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <span class="eyebrow">Services</span>
+    <div class="section-title-wrap">
+      <h2 class="section-title">What We Offer</h2>
+      <span class="deco-inline">💇‍♀️</span>
+    </div>
+    <p class="lede">From everyday touch-ups to full transformations, our menu covers every beauty need.</p>
+    <div class="services-grid">
+      <div class="glass-card service-card"><span class="tag">Hair</span><h3>Haircut</h3></div>
+      <div class="glass-card service-card"><span class="tag">Hair</span><h3>Hair Coloring</h3></div>
+      <div class="glass-card service-card"><span class="tag">Hair</span><h3>Hair Treatment</h3></div>
+      <div class="glass-card service-card"><span class="tag">Skin</span><h3>Facial</h3></div>
+      <div class="glass-card service-card"><span class="tag">Nails</span><h3>Manicure</h3></div>
+      <div class="glass-card service-card"><span class="tag">Nails</span><h3>Pedicure</h3></div>
+      <div class="glass-card service-card"><span class="tag">Face</span><h3>Makeup</h3></div>
+      <div class="glass-card service-card"><span class="tag">Eyes</span><h3>Eyelash Extension</h3></div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <span class="eyebrow">Gallery</span>
+    <div class="section-title-wrap">
+      <h2 class="section-title">Our Beautiful Moments</h2>
+      <span class="deco-inline">💖</span>
+    </div>
+    <p class="lede">Tap the 🖼 icon on any tile to swap in your own photo — hover or tap a tile to reveal it.</p>
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="gallery-tile" data-tile="1">
+        <span class="corner-sparkle">✨</span>
+        <button type="button" class="tile-upload-btn" aria-label="Change photo">🖼</button>
+        <input type="file" accept="image/*" class="tile-file-input">
+        <span>Anniversary Celebration</span>
+      </div>
+      <div class="gallery-tile" data-tile="2">
+        <span class="corner-sparkle">🎊</span>
+        <button type="button" class="tile-upload-btn" aria-label="Change photo">🖼</button>
+        <input type="file" accept="image/*" class="tile-file-input">
+        <span>Salon Interior</span>
+      </div>
+      <div class="gallery-tile" data-tile="3">
+        <span class="corner-sparkle">💄</span>
+        <button type="button" class="tile-upload-btn" aria-label="Change photo">🖼</button>
+        <input type="file" accept="image/*" class="tile-file-input">
+        <span>Customer Transformations</span>
+      </div>
+      <div class="gallery-tile" data-tile="4">
+        <span class="corner-sparkle">💜</span>
+        <button type="button" class="tile-upload-btn" aria-label="Change photo">🖼</button>
+        <input type="file" accept="image/*" class="tile-file-input">
+        <span>Team Members</span>
+      </div>
+      <div class="gallery-tile" data-tile="5">
+        <span class="corner-sparkle">🌟</span>
+        <button type="button" class="tile-upload-btn" aria-label="Change photo">🖼</button>
+        <input type="file" accept="image/*" class="tile-file-input">
+        <span>Happy Clients</span>
+      </div>
+      <div class="gallery-tile" data-tile="6">
+        <span class="corner-sparkle">✨</span>
+        <button type="button" class="tile-upload-btn" aria-label="Change photo">🖼</button>
+        <input type="file" accept="image/*" class="tile-file-input">
+        <span>Before &amp; After</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <span class="eyebrow">Testimonials</span>
+    <div class="section-title-wrap">
+      <h2 class="section-title">Kind Words From Clients</h2>
+      <span class="deco-inline">💌</span>
+    </div>
+    <div class="testi-grid">
+      <div class="glass-card"><span class="quote-mark">"</span>Excellent service and friendly staff!<div class="testi-name">— Maria S.</div></div>
+      <div class="glass-card"><span class="quote-mark">"</span>I always leave feeling beautiful.<div class="testi-name">— Anna L.</div></div>
+      <div class="glass-card"><span class="quote-mark">"</span>Highly recommended!<div class="testi-name">— Joyce P.</div></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <span class="eyebrow">Contact Us</span>
+    <h2 class="section-title">Leigh Beauty Zone</h2>
+    <div class="contact-grid">
+      <div>
+        <div class="info-row">
+          <div class="icon">📍</div>
+          <div><strong>Address</strong><p>(3rd floor C3 Mall)</p></div>
+        </div>
+        <div class="info-row">
+          <div class="icon">📞</div>
+          <div><strong>Phone</strong><p>09971792210</p></div>
+        </div>
+        <div class="info-row">
+          <div class="icon">📧</div>
+          <div><strong>Email</strong><p>leighbeautyzone@email.com</p></div>
+        </div>
+        <div class="info-row">
+          <div class="icon">📱</div>
+          <div><strong>Facebook</strong><p>Leigh Beauty Zone</p></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="margin-bottom:18px;">Book an Appointment</h3>
+        <form id="bookingForm">
+          <div class="form-row">
+            <div>
+              <label for="name">Name</label>
+              <input type="text" id="name" placeholder="Your full name" required>
+            </div>
+            <div>
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" placeholder="09xxxxxxxxx" required>
+            </div>
+          </div>
+          <div>
+            <label for="service">Service</label>
+            <select id="service" required>
+              <option value="">Select a service</option>
+              <option>Haircut</option>
+              <option>Hair Coloring</option>
+              <option>Hair Treatment</option>
+              <option>Facial</option>
+              <option>Manicure</option>
+              <option>Pedicure</option>
+              <option>Makeup</option>
+              <option>Eyelash Extension</option>
+            </select>
+          </div>
+          <div>
+            <label for="date">Preferred Date</label>
+            <input type="date" id="date" required>
+          </div>
+          <button type="submit" class="btn-primary submit-btn">Submit</button>
+          <div id="form-msg"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="year"></span> Leigh Beauty Zone. Celebrating beauty, confidence, and success together.
+  </footer>
+
+<script>
+  // ---------- mobile nav ----------
+  document.getElementById('nav-toggle').addEventListener('click', function(){
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+  document.querySelectorAll('.nav-links a').forEach(function(a){
+    a.addEventListener('click', function(){
+      document.getElementById('navLinks').classList.remove('open');
+    });
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---------- sparkle particles ----------
+  const sparkleLayer = document.getElementById('sparkle-layer');
+  function spawnSparkle(){
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    const left = Math.random()*100;
+    const duration = 8 + Math.random()*10;
+    const drift = (Math.random()*80 - 40) + 'px';
+    const size = 3 + Math.random()*5;
+    s.style.left = left + 'vw';
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.setProperty('--drift', drift);
+    s.style.animationDuration = duration + 's';
+    const colors = ['#ffd23f', '#ff3ea5', '#ffb3d9'];
+    s.style.background = colors[Math.floor(Math.random()*colors.length)];
+    s.style.boxShadow = '0 0 8px 2px ' + s.style.background;
+    sparkleLayer.appendChild(s);
+    setTimeout(function(){ s.remove(); }, duration*1000);
+  }
+  for(let i=0;i<15;i++){ setTimeout(spawnSparkle, i*400); }
+  setInterval(spawnSparkle, 700);
+
+  // ---------- changeable background ----------
+  const bgLayer = document.getElementById('bg-layer');
+  const fileInput = document.getElementById('bg-file-input');
+  const changeBtn = document.getElementById('changeBgBtn');
+  const resetBtn = document.getElementById('resetBgBtn');
+
+  changeBtn.addEventListener('click', function(){ fileInput.click(); });
+
+  fileInput.addEventListener('change', function(e){
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      bgLayer.style.backgroundImage = "url('" + ev.target.result + "')";
+      bgLayer.classList.add('has-custom-image');
+      resetBtn.classList.add('show');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  resetBtn.addEventListener('click', function(){
+    bgLayer.style.backgroundImage = '';
+    bgLayer.classList.remove('has-custom-image');
+    resetBtn.classList.remove('show');
+    fileInput.value = '';
+  });
+
+  // ---------- about "Where every visit feels like a celebration" photo ----------
+  const aboutVisual = document.getElementById('aboutVisual');
+  const visualBtn = document.getElementById('visualUploadBtn');
+  const visualInput = document.getElementById('visual-file-input');
+
+  visualBtn.addEventListener('click', function(){ visualInput.click(); });
+
+  visualInput.addEventListener('change', function(e){
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      aboutVisual.style.backgroundImage = "url('" + ev.target.result + "')";
+      aboutVisual.classList.add('has-photo');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ---------- gallery tile photos ----------
+  document.querySelectorAll('.gallery-tile').forEach(function(tile){
+    const btn = tile.querySelector('.tile-upload-btn');
+    const input = tile.querySelector('.tile-file-input');
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      input.click();
+    });
+    input.addEventListener('change', function(e){
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        tile.style.backgroundImage = "url('" + ev.target.result + "')";
+        tile.classList.add('has-photo');
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  // ---------- booking form (front-end only) ----------
+  document.getElementById('bookingForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const msg = document.getElementById('form-msg');
+    const name = document.getElementById('name').value.trim();
+    msg.style.display = 'block';
+    msg.textContent = 'Thank you, ' + (name || 'friend') + '! Your appointment request has been received. We\'ll contact you shortly to confirm. 💜';
+    this.reset();
+  });
+</script>
+</body>
+</html>
